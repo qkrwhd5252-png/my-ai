@@ -602,6 +602,11 @@ registerProcessor("mic-pcm", MicPCM);
     closeSocket();
     el.avatar.classList.remove("speaking", "hearing");
     el.avatar.style.setProperty("--lvl", "0");
+    if (S.muted) {
+      S.muted = false;
+      el.muteBtn.classList.remove("muted");
+      el.muteBtn.setAttribute("aria-label", "음소거");
+    }
     setStatus(statusText || "통화를 걸어볼까?");
     el.sub.textContent = "키와 목소리를 확인하고 아래 버튼을 눌러줘.";
     updateUi();
