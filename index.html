@@ -462,6 +462,17 @@ registerProcessor("mic-pcm", MicPCM);
     if (S.micCtx && S.micCtx.state === "suspended") S.micCtx.resume().catch(() => {});
   }
 
+  function warmAudio() {
+    try { ensurePlayer(); } catch (e) {}
+    try {
+      if (!S.micCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        S.micCtx = new AC();
+      }
+      if (S.micCtx.state === "suspended") S.micCtx.resume().catch(() => {});
+    } catch (e) {}
+  }
+
   function readKey() { return (el.keyInput.value || localStorage.getItem(KEY_STORE) || "").trim(); }
 
   function currentVoice() { return el.voiceSel.value || "Sulafat"; }
@@ -540,6 +551,9 @@ registerProcessor("mic-pcm", MicPCM);
     setStatus("마이크를 준비하는 중…");
     el.sub.textContent = "마이크 사용을 허락하면 통화가 시작돼.";
     updateUi();
+
+    // 폰 브라우저는 '사용자가 누른 순간'에 만든 AudioContext만 소리를 냅니다. await 전에 미리 만듭니다.
+    warmAudio();
 
     try {
       await startMic();
@@ -857,7 +871,7 @@ registerProcessor("mic-pcm", MicPCM);
     S.stream = stream;
 
     const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
+    const ctx = S.micCtx || new AC();
     S.micCtx = ctx;
     if (ctx.state === "suspended") { try { await ctx.resume(); } catch (e) {} }
 
