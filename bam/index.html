@@ -1272,7 +1272,7 @@ function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatu
             instructions = '통화가 연결되면 반드시 아래 문장으로 먼저 말을 걸어서 시작해: "' + overrides.initialMessage + '"\n\n' + instructions;
           }
           // 감정이 격해질 때 음색/연령대가 바뀌는 드리프트를 막기 위해 고정 지시를 맨 앞에 넣어.
-          instructions = '[음성 유지]: 대화가 격해지거나 흥분·화남을 표현할 때도 목소리의 음색, 연령대, 톤을 처음 그대로 일관되게 유지해.\n\n' + instructions;
+          instructions = '[음성 고정 - 최우선 규칙]:\n- 너의 목소리는 항상 20대 초반 여성의 차분하고 부드러운 톤으로 고정한다.\n- 화나거나 흥분하거나 당황하는 상황에서도 절대 소리를 지르거나, 목소리 톤을 높이거나, 과장된 억양·거친 발성으로 바꾸지 마라.\n- 감정은 말의 내용으로만 표현하고, 성대 톤·음높이·말하는 속도는 처음과 똑같이 일정하고 나긋나긋하게 유지해라.\n\n' + instructions;
           ws.send(JSON.stringify({
             setup: {
               model: 'models/' + model,
