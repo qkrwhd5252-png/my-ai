@@ -1097,6 +1097,18 @@ function startCartesiaSession({ agentId, overrides, onModeChange, onMessage, onS
 
 // Gemini Live API도 Cartesia와 마찬가지로 비밀 API 키를 서버(Cloudflare Pages Function)에서만
 // 다루고, 클라이언트는 그 함수가 발급해준 "임시 토큰(ephemeral token)"으로만 WebSocket에 연결해.
+function geminiSessionEndpoint() {
+  let raw = '';
+  try { raw = (($('qwenWorker') && $('qwenWorker').value) || '').trim(); } catch {}
+  if (!raw) raw = DEFAULT_QWEN_WORKER;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw);
+    u.hash = '';
+    u.pathname = u.pathname.replace(/\/+$/, '') + '/api/gemini-session';
+    return u.toString();
+  } catch { return '/api/gemini-session'; }
+}
+
 // 다만 Cartesia/ElevenLabs와 달리 "에이전트"라는 개념이 없어서, 모델명·시스템 프롬프트·목소리를
 // 연결 직후 보내는 session setup 메시지에서 매번 지정해.
 function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatusChange, onError }) {
@@ -1104,7 +1116,7 @@ function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatu
     (async () => {
       let session;
       try {
-        const res = await fetch('/api/gemini-session', {
+        const res = await fetch(geminiSessionEndpoint(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ model, overrides })
