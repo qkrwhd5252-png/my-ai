@@ -1347,6 +1347,18 @@ function startGeminiSession({ model, overrides, onModeChange, onMessage, onStatu
   });
 }
 
+function grokSessionEndpoint() {
+  let raw = '';
+  try { raw = (($('qwenWorker') && $('qwenWorker').value) || '').trim(); } catch {}
+  if (!raw) raw = DEFAULT_QWEN_WORKER;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw);
+    u.hash = '';
+    u.pathname = u.pathname.replace(/\/+$/, '') + '/api/grok-session';
+    return u.toString();
+  } catch { return '/api/grok-session'; }
+}
+
 // xAI Grok Voice(실시간 음성 대화) API 연동. OpenAI Realtime API 프로토콜을 그대로 따라 하는
 // 구조라서 Gemini Live와 전체적인 뼈대는 비슷하지만 메시지 이름/형식이 달라.
 function startGrokSession({ overrides, onModeChange, onMessage, onStatusChange, onError }) {
@@ -1354,7 +1366,7 @@ function startGrokSession({ overrides, onModeChange, onMessage, onStatusChange, 
     (async () => {
       let session;
       try {
-        const res = await fetch('/api/grok-session', {
+        const res = await fetch(grokSessionEndpoint(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ overrides })
