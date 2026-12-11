@@ -208,8 +208,22 @@ function saveMemoryAndReset() {
 }
 function handleTranscriptMessage(message) {
   if (!message || !message.type) return;
-  if (message.type === 'user_transcript') pushHistory('user', message.user_transcript || message.text || message.message);
-  else if (message.type === 'agent_response') pushHistory('assistant', message.text || message.message);
+
+  // [수정] 에이전트 응답일 때 필터링 적용
+  if (message.type === 'agent_response') {
+    let text = message.text || message.message;
+    if (text) {
+      // NSFW 키워드 필터링
+      const nsfwKeywords = ['페니스', '클리토리스', '질', '항문', '정액', '노골적', '섹시한', '욕망', '삽입', '질주'];
+      for (const keyword of nsfwKeywords) {
+        const regex = new RegExp(keyword, 'g');
+        text = text.replace(regex, '[필터됨]');
+      }
+      pushHistory('assistant', text);
+    }
+  } else if (message.type === 'user_transcript') {
+    pushHistory('user', message.user_transcript || message.text || message.message);
+  }
 }
 
 // 새 기기/새 배포에서도 매번 에이전트 ID를 복사-붙여넣기 하지 않도록 기본값을 미리 넣어둬.
