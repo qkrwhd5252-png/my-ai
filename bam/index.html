@@ -153,7 +153,7 @@
     </label>
     <p class="hint" id="f_voice_gemini_hint" style="display:none">Gemini 여성 목소리 추천: Kore(또렷함), Leda(젊고 발랄함), Laomedeia(경쾌함), Pulcherrima(적극적), Gacrux(성숙함) — 위 칸에 이름을 그대로 입력하세요.</p>
     <p class="hint" id="f_voice_grok_hint" style="display:none">Grok 목소리 이름: eve, ara, rex, sal, leo 중 하나를 위 칸에 그대로 입력하세요 (전체 목록은 x.ai 문서 참고).</p>
-    <p class="hint" id="f_voice_qwen_hint" style="display:none">Qwen 목소리 이름: 기본값 Tina, 그 외 Ethan, longanlingxin 등 — 전체 목록은 Model Studio 문서의 목소리 목록 참고. 한국어가 자연스러운지는 직접 테스트 필요.</p>
+    <p class="hint" id="f_voice_qwen_hint" style="display:none">Qwen 목소리 이름: 비워 두면 기본값(<code>longanqian</code>)으로 연결돼요.</p>
     <label>성격·말투 (System prompt)
       <textarea id="f_prompt" placeholder="너는 OO라는 이름의 친구야. 반말로 다정하고 장난기 있게 대화해."></textarea>
     </label>
@@ -291,7 +291,7 @@ function openDialog(existing) {
   $('f_lang').value = 'ko'; $('f_speed').value = 0.95; $('f_stability').value = 0.7; $('f_sim').value = 0.8;
   $('f_voice_select').value = 'XfOUWwmaVeeoarsTYigF';
   $('f_safe').checked = true;
-  $('f_provider_el').checked = true; $('f_provider_cartesia').checked = false; $('f_provider_gemini').checked = false; $('f_provider_grok').checked = false; $('f_provider_qwen').checked = false;
+  $('f_provider_el').checked = false; $('f_provider_cartesia').checked = false; $('f_provider_gemini').checked = false; $('f_provider_grok').checked = false; $('f_provider_qwen').checked = true;
   if (existing) {
     $('f_name').value = existing.name || ''; $('f_emoji').value = existing.emoji || '';
     $('f_lang').value = existing.language || 'ko';
@@ -510,7 +510,7 @@ function renderStage() {
           instructions: buildFinalPrompt() || undefined,
           initialMessage: character.firstMessage || undefined,
           language: character.language || 'ko',
-          voiceName: character.voiceId || 'Tina'
+          voiceName: character.voiceId || undefined
         };
         conversation = await startQwenSession({ model, overrides, ...sharedCallbacks });
       } else {
