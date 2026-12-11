@@ -372,6 +372,15 @@ $('saveCharBtn').addEventListener('click', () => {
   renderList(); renderStage();
 });
 
+function sanitizeSafeText(text) {
+  let out = String(text || '');
+  const list = ['페니스','클리토리스','음경','음핵','질내','항문','정액','정자','유방','젖가슴','젖꼭지','사타구니','노골적','삽입','성행위','섹스','자위','야동','포르노'];
+  for (const kw of list) {
+    if (out.includes(kw)) out = out.split(kw).join('***');
+  }
+  return out;
+}
+
 function renderStage() {
   const stage = $('stage');
   stage.innerHTML = '';
@@ -424,6 +433,7 @@ function renderStage() {
       finalPrompt += '\n\n[이전 대화 기억 - 참고해서 자연스럽게 이어가되, 이미 아는 사이처럼 대화해]\n' + mem.text;
     }
     if (character.safe !== false) {
+      finalPrompt = sanitizeSafeText(finalPrompt);
       finalPrompt += '\n\n[세이프 모드] 성적이거나 폭력적인 내용, 선정적인 묘사는 하지 마. 건전하고 편안한 대화만 해.';
     }
     return finalPrompt;
